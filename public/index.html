@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8">
+<title>Zolītes stabiņš</title>
+<meta name="claude:search" content="Zolītes (zole) punktu skaitītājs četriem spēlētājiem latviešu valodā. Dalītājs katru partiju izsēž pēc kārtas, vairāki cilvēki raksta un seko līdzi no savām ierīcēm, var sākt ar jau esošiem punktiem, un lapa pati aprēķina punktus par lielo, zoli, mazo zoli, galdiņu un pulēm un raksta tos stabiņā. Var saglabāt daudzas spēles ar datumu vai savu nosaukumu un pāriet no vienas uz otru. Zole card game scorekeeper, score sheet with a carmine header and paper grid.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17100f);--ink:light-dark(#1d1514,#f6eceb);--soft:light-dark(#6a5b59,#b9a6a3);--line:light-dark(#dccfcd,#43312f);--red:light-dark(#a3172e,#7d1226);--sel:light-dark(#a3172e,#ff8b98);--selink:light-dark(#fff,#2a0a10);--tint:light-dark(#f8ecec,#271a19);--plus:light-dark(#1c4fa0,#9cc0ff);--minus:light-dark(#a3172e,#ff97a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;padding:6px 10px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--plus);outline-offset:2px}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:26px}p{margin:0}
+.w{max-width:820px;margin:auto;padding-inline:16px}
+.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding-block:16px 18px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.top h1{font-size:32px;flex:1}
+#ur{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ur button{flex:1 1 150px}#gm{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;text-align:left}#gm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gm span{flex:none;font-size:15px;text-decoration:underline;text-underline-offset:3px}#newer{width:100%;margin-bottom:10px;font-weight:700;color:#8c1226;background:#fff;border-color:#fff}.top button,#ur button,#gm{background:transparent;border-color:#ffffff80;color:#fff}
+#seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#seats button{background:#ffffff1c;border:2px solid transparent;color:#fff;padding:8px 4px;display:grid;gap:2px;align-content:start;text-align:center}
+#seats button[aria-pressed=true]{background:#fff;color:#8c1226}
+#seats b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#seats .num{font-size:clamp(36px,11vw,60px);line-height:1}
+#seats small{font-size:13px;line-height:1.2;min-height:16px}
+#info{margin-top:10px;font-size:15px}#st{margin-top:6px;font-size:15px;font-weight:600}#msg{background:#fff;color:#8c1226;border-radius:8px;padding:10px 12px;margin-top:10px;font-weight:600}
+</style>
+<header><div class="w">
+<div class="top"><h1>Zolītes stabiņš</h1><button id="open">Iestatījumi</button></div>
+<button id="gm"><b id="gt"></b><span id="gc"></span></button><button id="newer" hidden></button><div id="seats"></div><div id="ur"><button id="undo"></button><button id="redo" hidden></button></div><p id="info"></p><p id="st" aria-live="polite"></p><p id="msg" role="alert" hidden></p>
+</div></header>
+<style>
+#form{padding-block:20px 24px;display:grid;gap:14px}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.g{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lab{font-weight:600;margin-bottom:6px}
+.g button{line-height:1.2;overflow-wrap:break-word}
+.g button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selink);font-weight:700}
+.g .all{grid-column:1/-1}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g .num{display:block;font-size:22px}
+#save{background:var(--sel);color:var(--selink);border-color:var(--sel);font-weight:700;font-size:18px;min-height:54px;width:100%}
+#prev{min-height:24px;font-weight:600}
+#sheet{background:var(--tint);padding-block:22px 40px}
+#sheet h2{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--bg)}
+th,td{border:1px solid var(--line);text-align:center;padding:5px 2px}
+thead th{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th:first-child,td:first-child{width:25%}
+td .num{font-size:24px;line-height:1.05;display:block}
+td small{font-size:13px;line-height:1.1;display:block}
+.p{color:var(--plus)}.m{color:var(--minus)}
+.sit{color:var(--soft);background:repeating-linear-gradient(135deg,transparent 0 6px,var(--tint) 6px 12px)}
+.who{box-shadow:inset 0 -4px var(--sel)}
+.end td{border-bottom:3px solid var(--ink)}
+td button{border:0;width:100%;padding:2px;font-size:14px;line-height:1.15;text-decoration:underline;text-underline-offset:3px;background:none}
+#note{color:var(--soft);font-size:14px;margin-top:10px}
+</style>
+<main>
+<section id="form" class="w">
+ <div class="fh"><h2 id="ft"></h2><button id="cancel" hidden>Atcelt labošanu</button></div>
+ <div id="fsit" hidden><p class="lab">Kurš izsēdēja?</p><div class="g" id="sits" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div>
+ <div><p class="lab">Kurš ir lielais?</p><div class="g" id="whos"></div></div>
+ <div id="ftype"><p class="lab">Ko spēlē?</p><div class="g" id="types"></div></div>
+ <div id="fout"><p class="lab" id="outl"></p><div class="g" id="outs"></div></div>
+ <div id="fpk"><p class="lab">Kura personīgo puli noņem?</p><div class="g" id="pks"></div></div>
+ <p id="prev" aria-live="polite"></p>
+ <button id="save"></button>
+ <button id="del" hidden>Dzēst šo partiju</button>
+</section>
+<section id="sheet"><div class="w"><h2>Stabiņš</h2><table><thead id="th"></thead><tbody id="tb"></tbody></table><p id="note"></p></div></section>
+</main>
+<style>
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:90dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:#0009}
+dialog form,.st{display:grid;gap:14px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:700;margin-bottom:6px}
+dialog label{display:flex;gap:10px;align-items:center;min-height:44px}
+input[type=text],input[type=number]{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;font-size:16px}
+input[type=radio],input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--sel)}
+#names{display:grid;gap:8px}#names div{display:grid;grid-template-columns:minmax(0,1fr) 44px 84px;gap:6px}#names button{padding:0;font-size:20px}#names input[type=number]{text-align:center}
+summary{min-height:44px;font-weight:700;cursor:pointer;padding-top:10px}
+.pt{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px}
+.pt input{padding:4px;text-align:center}
+.hint{color:var(--soft);font-size:14px}
+.pri{background:var(--sel);color:var(--selink);border-color:var(--sel);font-weight:700}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="st">
+<h2 id="dt">Iestatījumi</h2>
+<fieldset><legend>Spēlētāji dalīšanas secībā un sākuma punkti</legend><div id="names"></div><p class="hint" id="sum"></p></fieldset>
+<fieldset><legend>Četratā</legend>
+<label><input type="checkbox" id="two">Ja visi pasē un nav nevienas pules, raksta uzreiz divas</label>
+<label><input type="checkbox" id="sp">Izsēdētājs maksā un saņem kopā ar mazajiem</label></fieldset>
+<details><summary>Punktu tabula</summary><p class="hint">Punkti no katra pretinieka. Lielais saņem vai maksā par visiem kopā.</p><div class="pt" id="pt"></div></details>
+<p class="hint">Izmaiņas redz visi, un, mainot noteikumus vai sākuma punktus, pārrēķina visu stabiņu.</p>
+<button class="pri" id="close">Gatavs</button>
+</div></dialog>
+<style>
+.nw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#list{display:grid;gap:8px}#list button,#bin button{width:100%;text-align:left;display:grid;gap:2px;padding:10px 12px}
+#list button[aria-pressed=true]{border:2.5px solid var(--sel);background:var(--tint)}
+#list b{overflow-wrap:anywhere}#list small,#bin small{font-size:14px;color:var(--soft)}#bin{display:grid;gap:8px}
+</style>
+<dialog id="gd" aria-labelledby="gh"><div class="st">
+<h2 id="gh">Spēles</h2>
+<fieldset><legend>Jauna spēle</legend><div class="nw"><input type="text" id="gnew" maxlength="40" autocomplete="off" aria-label="Jaunās spēles nosaukums"><button class="pri" id="gadd">Sākt</button></div><p class="hint">Bez nosaukuma spēli sauks tās sākuma datumā un laikā. Spēlētāji un noteikumi paliek tie paši.</p></fieldset>
+<fieldset><legend>Saglabātās spēles</legend><div id="list"></div></fieldset>
+<fieldset><legend>Atvērtās spēles nosaukums</legend><input type="text" id="gname" maxlength="40" autocomplete="off" aria-label="Atvērtās spēles nosaukums"></fieldset>
+<button id="gdel">Dzēst atvērto spēli</button>
+<details id="gb"><summary>Dzēstās spēles</summary><div id="bin"></div></details>
+<button class="pri" id="gclose">Gatavs</button>
+</div></dialog>
+<script src="db.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const O=['Visi stiķi','91 un vairāk','61–90 acis','31–60 acis','30 un mazāk','Neviena stiķa'],T={l:'Lielais',z:'Zole',m:'Mazā zole'},KEY='zolites-stabins';
+const fresh=()=>({t:0,created:0,title:'',gone:false,names:['','','',''],start:[0,0,0,0],next:0,log:[],bin:[],cfg:{two:true,sp:false,g:2,l:[3,2,1,-2,-3,-4],z:[6,5,4,-5,-6,-7],m:[6,-7]}});
+/*calc-start*/
+function calc(log,c,st=[0,0,0,0]){const tot=[...st],per=[0,0,0,0];let kol=0;const rows=[];
+ for(const e of log){const d=[0,0,0,0],act=[0,1,2,3].filter(i=>i!==e.sit);let n='';
+  if(e.type==='pule'){const k=c.two&&!kol&&!per.some(Boolean)?2:1;kol+=k;n=k>1?'+2 pules':'+1 pule'}
+  else if(e.type==='gald')act.forEach(i=>d[i]=i===e.who?-2*c.g:c.g);
+  else{const v=c[e.type][e.out],op=(c.sp?[0,1,2,3]:act).filter(i=>i!==e.who);
+   const pay=(i,x)=>{d[i]-=x;d[e.who]+=x};
+   op.forEach(i=>pay(i,v));
+   if(v>0){
+    if(per[e.who]){per[e.who]--;n='noņem savu puli'}
+    else if(kol){kol--;op.forEach(i=>pay(i,1));n='noņem kopējo puli'}
+    else{const h=op.filter(i=>per[i]);if(h.length){const p=h.includes(e.pk)?e.pk:h.sort((a,b)=>per[b]-per[a])[0];per[p]--;pay(p,3);n='noņem svešu puli'}}
+   }else if(kol||per.some(Boolean)){per[e.who]++;n='personīgā pule'}
+  }
+  d.forEach((x,i)=>tot[i]+=x);rows.push({d,n,tot:[...tot]})}
+ return{tot,per,kol,rows}}
+/*calc-end*/
+/* G = zināmās kopīgās spēles pēc id; Q = vēl nenosūtītās izmaiņas; cur = atvērtā spēle; S = tās stāvoklis ar Q pielietotu */
+const born=d=>{const x=parseInt(String(d.log[0]?.id??'').slice(0,8),36);return x>1.7e12&&x<2.5e12?x:+d.t||0};
+const norm=d=>{const f=fresh();if(!d||!Array.isArray(d.log)||!Array.isArray(d.names))return f;d=JSON.parse(JSON.stringify(d));return{...f,...d,created:+d.created||born(d),title:String(d.title??''),cfg:{...f.cfg,...d.cfg},bin:Array.isArray(d.bin)?d.bin:[],log:d.log.map((e,i)=>e.id?e:{...e,id:'o'+i})}};
+const last=s=>s.log.at(-1)?.id??null,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* bin = anulētais, labotais vai dzēstais, ko var atgriezt; jauna partija to iztukšo */
+function apply(s,o){const i=s.log.findIndex(e=>e.id===o.id),top=s.bin.at(-1),keep=x=>{s.bin=[...s.bin,{...x,b:o.b}].slice(-20)};
+ if(o.b&&o.k!=='back'&&top?.b===o.b)return;
+ if(o.k==='add'){if(i>=0)return;if(last(s)!==o.after)return'Šo partiju tikko ierakstīja kāds cits. Pārbaudi stabiņu.';s.log.push({...o.e,id:o.id});s.next=(o.e.sit+1)%4;s.bin=[]}
+ else if(o.k==='edit'){if(i<0)return'Šo partiju kāds cits jau izdzēsa.';keep({t:'x',e:s.log[i],i});s.log[i]={...o.e,id:o.id}}
+ else if(o.k==='del'){if(i<0)return;const[e]=s.log.splice(i,1);keep({t:'e',e,i,next:s.next});if(o.undo)s.next=e.sit}
+ else if(o.k==='back'){if(top?.b!==o.b)return;s.bin.pop();if(top.t==='g'){s.log=top.log;s.start=top.start;s.next=top.next}else if(top.t==='e'){s.log.splice(Math.min(top.i,s.log.length),0,top.e);s.next=top.next}else{const j=s.log.findIndex(e=>e.id===top.e.id);if(j>=0)s.log[j]=top.e}}
+ else if(o.k==='next')s.next=o.v;
+ else if(o.k==='create'){if(!s.created)Object.assign(s,{created:o.created,title:o.title,names:[...o.names],cfg:JSON.parse(JSON.stringify(o.cfg))})}
+ else if(o.k==='title')s.title=o.v;
+ else if(o.k==='gone')s.gone=o.v;
+ else if(o.k==='name')s.names[o.i]=o.v;
+ else if(o.k==='start')s.start[o.i]=o.v;
+ else if(o.k==='cfg'){if(o.i==null)s.cfg[o.f]=o.v;else s.cfg[o.f][o.i]=o.v}
+ else if(o.k==='new'){if(s.log.length||s.start.some(Boolean))keep({t:'g',log:s.log,start:s.start,next:s.next});s.log=[];s.next=0;s.start=[0,0,0,0]}
+}
+let G={},cur='current',known=0,Q=[],S=fresh(),F={},E=null,seen=null,ready=false,doc=null,busy=false,mode='wait',again=0;const me=uid(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const nm=i=>S.names[i].trim()||(i+1)+'. spēlētājs',sg=x=>x>0?'+'+x:x<0?'−'+-x:'0',pul=n=>n+(n%10===1&&n%100!==11?' pule':' pules');
+const store=()=>{try{localStorage.setItem(KEY+'-3',JSON.stringify({G,Q,cur,known}))}catch{}};
+const reset=()=>{E=null;F={sit:S.next,type:'l'};seen=last(S)};
+let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(mt);if(t)mt=setTimeout(()=>say(''),8000)};
+const view=id=>{const s=norm(G[id]);for(const o of Q)if(o.g===id)apply(s,o);return s};
+const all=()=>[...new Set([...Object.keys(G),...Q.map(o=>o.g)])].map(id=>({id,s:view(id)})).sort((a,b)=>b.s.created-a.s.created);
+const when=t=>{const d=new Date(t||Date.now()),p=x=>String(x).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'. '+p(d.getHours())+':'+p(d.getMinutes())};
+const ttl=s=>s.title.trim()||(s.created?when(s.created):'Jauna spēle');
+function sync(){const L=all().filter(g=>!g.s.gone);
+ if(L.length&&!L.some(g=>g.id===cur)){const was=cur;cur=L.reduce((a,b)=>b.s.t>a.s.t?b:a).id;if(ready&&was!==cur)say('Atvērta spēle „'+ttl(view(cur))+'”.');S=view(cur);reset()}
+ S=view(cur);known=Math.max(known,S.created);
+ if(E?!S.log.some(e=>e.id===E):last(S)!==seen)reset();else if(!E&&F.sit!==S.next){F.sit=S.next;if(F.who===F.sit)delete F.who}
+ store();render();if($('dlg').open)syncDlg();if($('gd').open)games()}
+function go2(id){say('');cur=id;known=Math.max(known,...all().map(g=>g.s.created));S=view(cur);reset();sync();$('gd').close();scrollTo({top:0})}
+function syncDlg(){const put=(e,v)=>{if(e&&e!==document.activeElement&&e.value!==String(v))e.value=v};for(let i=0;i<4;i++){put($('n'+i),S.names[i]);put($('s'+i),S.start[i])}$('two').checked=S.cfg.two;$('sp').checked=S.cfg.sp;sum()}
+function act(o,g=cur){if(mode==='read')return;o.g=g;Q.push(o);if(mode==='local'&&!doc){Q.pop();const s=norm(G[g]),m=apply(s,o);s.created||=Date.now();s.t=Math.max(Date.now(),s.t+1);G[g]=s;if(m)say(m)}sync();flush()}
+async function flush(){if(!doc||busy)return;busy=true;clearTimeout(again);
+ try{while(Q.length){const g=Q[0].g,ref=doc.doc(g),mine=Q.filter(o=>o.g===g);
+   let got=false;for(let n=0;n<12&&!got;n++){got=(await ref.acquire({holder:me,ttlMs:3000})).acquired;if(!got)await wait(400+Math.random()*400)}
+   if(!got)throw{code:'busy'};
+   const snap=await ref.get();if(snap.metadata?.fromCache)throw{code:'unavailable'};
+   const s=norm(snap.exists?snap.data():null);let m='';
+   for(const o of mine)m=apply(s,o)||m;
+   s.t=Math.max(Date.now(),(s.t||0)+1);s.created||=Date.now();await ref.set(s);
+   G[g]=s;Q=Q.filter(o=>!mine.includes(o));mode='db';if(m)say(m);sync()}}
+ catch(e){if(e?.code==='invalid_argument'){Q=[];mode='read';sync()}else{mode='retry';again=setTimeout(()=>{busy=false;flush()},4000)}}
+ busy=false;note()}
+function complete(e){return e.type==='pule'||(e.who!=null&&(e.type==='gald'||e.out!=null))}
+const btn=(on,at,html,cls='')=>`<button aria-pressed="${!!on}" class="${cls}" ${at}>${html}</button>`;
+function note(){$('note').textContent=S.log.length?'Pieskaries partijai kreisajā malā, lai to labotu vai dzēstu. Bieza līnija atdala apli pēc katrām četrām partijām.':'';
+ $('st').textContent=mode==='read'?'Šo spēli tu vari tikai skatīties. Lai rakstītu punktus, lūdz īpašniekam rakstīšanas tiesības.':mode==='local'?'Bez kopīgās saglabāšanas: punkti ir tikai šajā ierīcē.':mode==='retry'?'Nav savienojuma. Punkti ir šajā ierīcē, un tos nosūtīs, kad tas atjaunosies.':mode==='wait'?'Ielādē spēli…':Q.length?'Saglabā…':'Saglabāts, redzams visiem pie galda.'}
+function render(){
+ const fo=document.activeElement?.dataset,fk=fo&&Object.keys(fo)[0],fv=fk&&fo[fk];const ro=!ready||mode==='read',c=S.cfg,at=E?S.log.findIndex(e=>e.id===E):S.log.length,R=calc(S.log,c,S.start),before=calc(S.log.slice(0,at),c),act=[0,1,2,3].filter(i=>i!==F.sit);
+ {const L=all().filter(g=>!g.s.gone),n=L[0];$('gt').textContent=ttl(S);$('gc').textContent=L.length>1?'Spēles: '+L.length:'Spēles';$('gm').disabled=!ready;const nw=ready&&n&&n.id!==cur&&n.s.created>known;$('newer').hidden=!nw;if(nw){$('newer').textContent='Sākta jauna spēle „'+ttl(n.s)+'”. Pāriet uz to';$('newer').onclick=()=>go2(n.id)}}
+ $('seats').innerHTML=[0,1,2,3].map(i=>btn(i===S.next,`data-seat="${i}"`,`<b>${esc(nm(i))}</b><span class="num">${sg(R.tot[i]).replace('+','')}</span><small>${i===S.next?'dala, izsēž':R.per[i]?pul(R.per[i]):''}</small>`)).join('');
+ const pp=[0,1,2,3].filter(i=>R.per[i]).map(i=>nm(i)+' '+R.per[i]);
+ $('info').textContent=(R.kol||pp.length?'Pules: kopējās '+R.kol+(pp.length?', personīgās '+pp.join(', '):'')+'. ':'')+'Ja izsēž cits, pieskaries viņa vārdam.';
+ $('undo').disabled=!S.log.length||ro;$('undo').textContent=S.log.length?'Anulēt '+S.log.length+'. partiju':'Nav, ko anulēt';const bt=S.bin.at(-1);$('redo').hidden=!bt;$('redo').disabled=ro;if(bt)$('redo').textContent=bt.t==='g'?'Atgriezt iepriekšējo spēli':bt.t==='e'?'Atgriezt '+(bt.i+1)+'. partiju':'Atcelt '+(bt.i+1)+'. partijas labojumu';$('open').disabled=ro;
+ $('ft').textContent=(at+1)+'. partija';$('cancel').hidden=$('del').hidden=$('fsit').hidden=!E;
+ $('sits').innerHTML=[0,1,2,3].map(i=>btn(i===F.sit,`data-sit="${i}"`,esc(nm(i)))).join('');
+ const pass=F.type==='pule'||F.type==='gald';
+ $('whos').innerHTML=act.map(i=>btn(!pass&&F.who===i,`data-who="${i}"`,esc(nm(i)))).join('')+'<div class="all two">'+btn(F.type==='pule','data-pass="pule"','Visi pasē, raksta puli')+btn(F.type==='gald','data-pass="gald"','Spēlē galdiņu')+'</div>';
+ $('ftype').hidden=pass;$('types').innerHTML=Object.keys(T).map(k=>btn(F.type===k,`data-type="${k}"`,T[k])).join('');
+ $('fout').hidden=F.type==='pule';$('outl').textContent=F.type==='gald'?'Kurš zaudēja galdiņu?':'Lielā rezultāts';
+ $('outs').innerHTML=F.type==='gald'?act.map(i=>btn(F.who===i,`data-who="${i}"`,esc(nm(i))+`<span class="num">${sg(-2*c.g)}</span>`)).join(''):F.type==='pule'?'':c[F.type].map((v,i)=>btn(F.out===i,`data-out="${i}"`,(F.type==='m'?['Uzvar','Zaudē'][i]:O[i])+`<span class="num">${sg(v*(c.sp?3:2))}</span>`)).join('');
+ const ok=complete(F);let h=[];
+ if(ok&&!pass&&c[F.type][F.out]>0&&!before.per[F.who]&&!before.kol)h=(c.sp?[0,1,2,3]:act).filter(i=>i!==F.who&&before.per[i]);
+ if(h.length>1&&!h.includes(F.pk))F.pk=[...h].sort((a,b)=>before.per[b]-before.per[a])[0];
+ $('fpk').hidden=h.length<2;$('pks').innerHTML=h.map(i=>btn(F.pk===i,`data-pk="${i}"`,esc(nm(i)))).join('');
+ let pv='';if(ok){const r=calc([...S.log.slice(0,at),F],c).rows.at(-1);pv=[0,1,2,3].filter(i=>r.d[i]).map(i=>nm(i)+' '+sg(r.d[i])).join(', ');if(r.n)pv+=(pv?' · ':'')+r.n}
+ $('prev').textContent=pv||F.type==='gald'?'Izvēlies, kurš paņēma visvairāk stiķu.':'Izvēlies lielo un rezultātu.';
+ $('save').textContent=!E?'Ierakstīt stabiņā':'Saglabāt labojumu';$('save').disabled=!ok||ro;$('del').disabled=ro;
+ $('th').innerHTML='<tr><th>Partija</th>'+[0,1,2,3].map(i=>`<th>${esc(nm(i))}</th>`).join('')+'</tr>';
+ $('tb').innerHTML=(S.start.some(Boolean)?'<tr class="end"><td>Sākums</td>'+S.start.map(x=>`<td><span class="num">${sg(x).replace('+','')}</span></td>`).join('')+'</tr>':'')+(S.log.map((e,k)=>{const r=R.rows[k],dec=T[e.type];
+  return`<tr class="${k%4===3?'end':''}"><td><button data-edit="${esc(e.id)}">${k+1}. ${dec||(e.type==='gald'?'Galdiņš':'Pasē')}</button>${r.n?`<small>${r.n}</small>`:''}</td>`+[0,1,2,3].map(i=>`<td class="${i===e.sit?'sit':dec&&i===e.who?'who':''}"><span class="num">${sg(r.tot[i]).replace('+','')}</span><small class="${r.d[i]>0?'p':r.d[i]<0?'m':''}">${r.d[i]?sg(r.d[i]):i===e.sit?'izsēž':'0'}</small></td>`).join('')+'</tr>'}).join('')||'<tr><td colspan="5" style="padding:18px 12px">Vēl nav nevienas partijas.<button data-setup="1">Ierakstīt vārdus un sākuma punktus</button></td></tr>');
+ note();if(fk)document.querySelector(`[data-${fk}="${CSS.escape(fv)}"]`)?.focus({preventScroll:true})}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,k=Object.keys(d)[0];if(!k)return;const v=+d[k];
+ if(k==='game'){go2(d.game);return}
+ if(k==='back'){act({k:'gone',v:false},d.back);return}
+ if(k==='setup'){$('open').click();return}
+ if(k==='neg'){const n=$('s'+v);n.value=-(+n.value||0);act({k:'start',i:v,v:+n.value});sum();return}
+ if(k==='seat'){if(ready)act({k:'next',v});return}
+ if(k==='edit'){E=d.edit;F={...S.log.find(e=>e.id===E)};render();$('form').scrollIntoView();return}
+ if(k==='sit'){F.sit=v;if(F.who===v)delete F.who}
+ if(k==='who'){if(b.closest('#whos')&&!T[F.type]){F.type='l';delete F.out}F.who=v}
+ if(k==='pass'){F={sit:F.sit,type:d.pass}}
+ if(k==='type'){if((F.type==='m')!==(d.type==='m'))delete F.out;F.type=d.type}
+ if(k==='out')F.out=v;if(k==='pk')F.pk=v;
+ render()});
+$('save').onclick=()=>{if(!complete(F)||!ready)return;const e={...F};delete e.id;const o=E?{k:'edit',b:uid(),id:E,e}:{k:'add',id:uid(),after:last(S),e};E=null;seen={};act(o);scrollTo({top:0})};
+$('cancel').onclick=()=>{reset();render()};
+$('del').onclick=()=>act({k:'del',b:uid(),id:E});
+$('undo').onclick=()=>{const id=last(S);if(id)act({k:'del',b:uid(),id,undo:true})};
+$('redo').onclick=()=>{const x=S.bin.at(-1);if(x)act({k:'back',b:x.b})};
+const sum=()=>{const x=S.start.reduce((a,b)=>a+b,0);$('sum').textContent='Ja turpini jau iesāktu spēli, ieraksti katra punktus. Mīnusam spied ±.'+(x?' Pārbaudi: punktu summa ir '+sg(x)+', parasti tā ir 0.':'')};
+const row=(k,l,a)=>`<span>${l}</span>`+a.map(i=>`<input type="number" inputmode="numeric" min="0" max="99" id="p-${k}${i}" aria-label="${l} ${k==='m'?['uzvar','zaudē'][i]:O[i]}" value="${Math.abs(S.cfg[k][i])}">`).join('');
+function fillDlg(){const c=S.cfg;$('names').innerHTML=[0,1,2,3].map(i=>`<div><input type="text" id="n${i}" maxlength="14" autocomplete="off" aria-label="${i+1}. spēlētājs" placeholder="${i+1}. spēlētājs" value="${esc(S.names[i])}"><button data-neg="${i}" aria-label="Mainīt zīmi">±</button><input type="number" inputmode="numeric" id="s${i}" aria-label="${i+1}. spēlētāja sākuma punkti" value="${+S.start[i]}"></div>`).join('');sum();
+ $('two').checked=c.two;$('sp').checked=c.sp;
+ $('pt').innerHTML='<b>Uzvar</b><span>Visi stiķi</span><span>91+</span><span>61–90</span>'+row('l','Lielais',[0,1,2])+row('z','Zole',[0,1,2])+row('m','Mazā zole',[0])+'<span></span><span></span><b>Zaudē</b><span>31–60</span><span>≤ 30</span><span>Bez stiķa</span>'+row('l','Lielais',[3,4,5])+row('z','Zole',[3,4,5])+row('m','Mazā zole',[1])+'<span></span><span></span>'+`<span>Galdiņš</span><input type="number" inputmode="numeric" min="1" max="99" id="p-g" aria-label="Galdiņš, zaudētājs maksā katram" value="${+c.g}"><span style="grid-column:span 2">zaudētājs maksā katram</span>`;}
+$('open').onclick=()=>{if(!ready)return;fillDlg();$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('change',e=>{const t=e.target,m=t.id.match(/^p-([lzm])(\d)$/),i=+t.id[1],pos=()=>t.value=Math.max(1,Math.min(99,Math.round(+t.value)||1));
+ if(/^n\d$/.test(t.id))act({k:'name',i,v:t.value.trim()});
+ else if(/^s\d$/.test(t.id)){t.value=Math.max(-9999,Math.min(9999,Math.round(+t.value)||0));act({k:'start',i,v:+t.value});sum()}
+ else if(t.id==='p-g'){pos();act({k:'cfg',f:'g',v:+t.value})}
+ else if(m){pos();const lose=m[1]==='m'?+m[2]===1:+m[2]>2;act({k:'cfg',f:m[1],i:+m[2],v:lose?-t.value:+t.value})}
+ else act({k:'cfg',f:t.id,v:t.checked})});
+function games(){const L=all(),ro=mode==='read',A=L.filter(g=>!g.s.gone),B=L.filter(g=>g.s.gone);
+ $('list').innerHTML=A.map(({id,s})=>{const t=calc(s.log,s.cfg,s.start).tot;return`<button data-game="${esc(id)}" aria-pressed="${id===cur}"><b>${esc(ttl(s))}${id===cur?' (atvērta)':''}</b><small>${s.title.trim()?when(s.created)+', ':''}${s.log.length} ${s.log.length%10===1&&s.log.length%100!==11?'partija':'partijas'}</small><span>${[0,1,2,3].map(i=>esc(s.names[i].trim()||(i+1)+'. spēlētājs')+' <span class="num">'+sg(t[i]).replace('+','')+'</span>').join(', ')}</span></button>`}).join('');
+ $('bin').innerHTML=B.map(({id,s})=>`<button data-back="${esc(id)}"${ro?' disabled':''}>Atgriezt „${esc(ttl(s))}”<small>${s.log.length} ${s.log.length%10===1&&s.log.length%100!==11?'partija':'partijas'}</small></button>`).join('');$('gb').hidden=!B.length;
+ $('gnew').placeholder=when();const n=$('gname');n.placeholder=S.created?when(S.created):when();if(n!==document.activeElement)n.value=S.title;
+ $('gnew').disabled=$('gadd').disabled=n.disabled=ro;$('gdel').disabled=ro||A.length<2}
+$('gm').onclick=()=>{if(!ready)return;$('gnew').value='';disarm();games();$('gd').showModal();$('gd').scrollTop=0};
+$('gclose').onclick=()=>$('gd').close();
+$('gname').onchange=e=>act({k:'title',v:e.target.value.trim()});
+$('gadd').onclick=()=>{const id='g'+uid();act({k:'create',created:Date.now(),title:$('gnew').value.trim(),names:S.names,cfg:S.cfg},id);go2(id)};
+$('gnew').onkeydown=e=>{if(e.key==='Enter')$('gadd').click()};
+let arm=false;const disarm=()=>{arm=false;$('gdel').textContent='Dzēst atvērto spēli'};
+$('gdel').onclick=()=>{if(!arm){arm=true;$('gdel').textContent='Tiešām dzēst „'+ttl(S)+'” visiem?';setTimeout(disarm,5000);return}disarm();act({k:'gone',v:true});$('gd').scrollTop=0};
+try{const l=JSON.parse(localStorage.getItem(KEY+'-3')),o=JSON.parse(localStorage.getItem(KEY+'-2'));
+ if(l?.G){G=l.G;Q=l.Q||[];cur=l.cur||cur;known=l.known||0}else if(o?.srv){if(o.srv.t)G={current:norm(o.srv)};Q=(o.Q||[]).map(x=>({...x,g:'current'}))}}catch{}
+S=view(cur);reset();render();
+const go=()=>{ready=true;render()};
+const timer=setTimeout(()=>{if(mode==='wait')mode='retry';go()},10000);
+(async()=>{let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){clearTimeout(timer);mode='local';for(const o of Q){const s=norm(G[o.g]);apply(s,o);G[o.g]=s}Q=[];ready=true;sync();return}
+ const ref=db.collection('games');
+ ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;clearTimeout(timer);doc=ref;if(mode!=='read')mode='db';
+  const N={};for(const x of s.docs){const d=x.data();if(!Array.isArray(d?.log))continue;const o=G[x.id];N[x.id]=busy&&o&&o.t>+d.t?o:norm(d)}
+  if(busy)for(const id in G)N[id]??=G[id];
+  G=N;const first=!ready;if(first&&!known)known=Math.max(0,...Object.values(G).map(d=>d.created));ready=true;sync();flush()},
+  ()=>{clearTimeout(timer);mode=doc?'retry':'local';go()})})();
+addEventListener('online',()=>flush());
+window.claude?.hot?.snapshot?.(()=>({F,E,cur,seen:last(S)}));
+window.claude?.hot?.ready?.(d=>{if(d?.F&&d.cur===cur&&d.seen===last(S)){F=d.F;E=d.E||null;render()}});
+}</script></body></html>

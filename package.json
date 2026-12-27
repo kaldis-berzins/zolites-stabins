@@ -1,0 +1,15 @@
+{
+  "name": "zolites-stabins",
+  "version": "1.0.0",
+  "description": "Zolītes punktu skaitītājs četriem spēlētājiem",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DATA_DIR=./data node --watch server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
